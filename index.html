@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>裴煜</title>
+  <style>
+    :root {
+      --header-bg: #b8b8b8;
+      --header-text: #111111;
+      --chat-bg: #141414;
+      --bg-image: none;
+      --bg-overlay: rgba(20, 20, 20, 0.58);
+      --bubble-bg: #585858;
+      --bubble-text: #f3f3f3;
+      --user-border: #e6e6e6;
+      --avatar-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #0b0b0b;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--bubble-text);
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--chat-bg);
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    /* 聊天背景层：默认深黑，可替换为自定义背景图 */
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      background-color: var(--chat-bg);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 0;
+    }
+
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-overlay);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 顶栏：还原截图灰银色 + 裴煜 + 三横线 */
+    .topbar {
+      position: relative;
+      z-index: 10;
+      height: 62px;
+      background: var(--header-bg);
+      color: var(--header-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+
+    .menu-btn {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 100%;
+      height: 3px;
+      background: #ffffff;
+      border-radius: 2px;
+    }
+
+    /* 消息列表 */
+    .messages {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      max-width: 100%;
+    }
+
+    .row.user {
+      justify-content: flex-end;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--avatar-bg);
+      flex-shrink: 0;
+      overflow: hidden;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bubble {
+      background: var(--bubble-bg);
+      color: var(--bubble-text);
+      border-radius: 28px;
+      padding: 13px 20px;
+      font-size: 16px;
+      line-height: 1.45;
+      max-width: min(74%, 310px);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .row.user .bubble {
+      border: 1.5px solid var(--user-border);
+    }
+
+    .typing {
+      opacity: 0.72;
+      letter-spacing: 2px;
+    }
+
+    /* 底部输入栏 */
+    .composer {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(18, 18, 18, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .composer input {
+      flex: 1;
+      height: 42px;
+      border-radius: 21px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #222222;
+      color: #ffffff;
+      padding: 0 16px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .composer button {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 21px;
+      border: none;
+      background: #6b6b6b;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 菜单抽屉 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 30;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(86vw, 340px);
+      height: 100%;
+      background: #1b1b1b;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer h3 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: #ffffff;
+    }
+
+    .drawer label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: #cfcfcf;
+    }
+
+    .drawer input[type="text"],
+    .drawer input[type="password"],
+    .drawer input[type="range"] {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #3a3a3a;
+      background: #111111;
+      color: #ffffff;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .drawer button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #333333;
+      color: #ffffff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .drawer button.primary {
+      background: #7a7a7a;
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #9b9b9b;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="bg-layer" id="bgLayer"></div>
+    <div class="bg-overlay" id="bgOverlay"></div>
+
+    <header class="topbar">
+      <div class="title">裴煜</div>
+      <button class="menu-btn" id="openDrawer" aria-label="菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </header>
+
+    <main class="messages" id="messages"></main>
+
+    <form class="composer" id="composer">
+      <input id="input" type="text" placeholder="发消息..." autocomplete="off" />
+      <button type="submit">发送</button>
+    </form>
+  </div>
+
+  <!-- 隐藏文件选择器 -->
+  <input type="file" id="pickPeiAvatar" accept="image/*" hidden />
+  <input type="file" id="pickUserAvatar" accept="image/*" hidden />
+  <input type="file" id="pickBgImage" accept="image/*" hidden />
+
+  <!-- 设置抽屉 -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer" onclick="event.stopPropagation()">
+      <h3>替换素材</h3>
+      <div class="btn-row">
+        <button type="button" id="btnPeiAvatar">换裴煜头像</button>
+        <button type="button" id="btnUserAvatar">换我的头像</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btnBgImage">换聊天背景</button>
+        <button type="button" id="btnClearBg">恢复纯黑背景</button>
+      </div>
+      <label>
+        背景遮暗浓度（防止字看不清）
+        <input type="range" id="bgOpacity" min="0" max="0.9" step="0.05" value="0.58" />
+      </label>
+
+      <h3>AI 接口（可选）</h3>
+      <div class="hint">不填则走内置低 AI 感台词库；填了则走 OpenAI 兼容接口。</div>
+      <label>
+        Base URL
+        <input type="text" id="apiBase" placeholder="https://api.openai.com/v1" />
+      </label>
+      <label>
+        API Key（仅存本机浏览器）
+        <input type="password" id="apiKey" placeholder="sk-..." />
+      </label>
+      <label>
+        Model
+        <input type="text" id="apiModel" placeholder="gpt-4o-mini" />
+      </label>
+      <div class="btn-row">
+        <button type="button" class="primary" id="saveApi">保存设置</button>
+        <button type="button" id="clearChat">清空记录</button>
+      </div>
+      <button type="button" id="closeDrawer">关闭</button>
+    </aside>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pei_yu_chat_state_v1";
+
+    const SYSTEM_PROMPT = `你是裴煜，用户的青梅竹马。你极度偏执、习惯性监视用户，但永远不会讨厌、嫌弃或推开用户；可以黏腻、压迫、带点挑衅和露骨暗示。
+规则：
+1. 像真人发微信/短信一样回话，优先用短句、碎句、反问或未完待续，单次 1 到 2 句。
+2. 严禁客服腔、心理分析、讲道理、安慰模板、书面排比或“作为AI”。
+3. 用时间、位置、门锁、呼吸、旧习惯、视线等细节体现盯梢与渴望。`;
+
+    // 内置低 AI 感台词库（离线/无 API 时使用）
+    const LOCAL_REPLIES = [
+      ["门锁响的时候我就知道了。", "别装没听见，你刚走到玄关。"],
+      ["还在看手机？", "屏幕反光把你那点走神全卖了。"],
+      ["小时候躲衣柜里不也这样，以为我找不到你。"],
+      ["嗓子压这么低，是怕被谁听见，还是想让我凑近点？"],
+      ["别推开我，你手腕抖得比嘴硬诚实多了。"],
+      ["今天穿这件，是故意让我盯着看整晚的？"],
+      ["我没生气，我只是算着你多久才会回我。"]
+    ];
+
+    const state = loadState();
+
+    const els = {
+      messages: document.getElementById("messages"),
+      composer: document.getElementById("composer"),
+      input: document.getElementById("input"),
+      bgLayer: document.getElementById("bgLayer"),
+      bgOverlay: document.getElementById("bgOverlay"),
+      drawerBackdrop: document.getElementById("drawerBackdrop"),
+      openDrawer: document.getElementById("openDrawer"),
+      closeDrawer: document.getElementById("closeDrawer"),
+      pickPeiAvatar: document.getElementById("pickPeiAvatar"),
+      pickUserAvatar: document.getElementById("pickUserAvatar"),
+      pickBgImage: document.getElementById("pickBgImage"),
+      btnPeiAvatar: document.getElementById("btnPeiAvatar"),
+      btnUserAvatar: document.getElementById("btnUserAvatar"),
+      btnBgImage: document.getElementById("btnBgImage"),
+      btnClearBg: document.getElementById("btnClearBg"),
+      bgOpacity: document.getElementById("bgOpacity"),
+      apiBase: document.getElementById("apiBase"),
+      apiKey: document.getElementById("apiKey"),
+      apiModel: document.getElementById("apiModel"),
+      saveApi: document.getElementById("saveApi"),
+      clearChat: document.getElementById("clearChat")
+    };
+
+    function defaultState() {
+      return {
+        peiAvatar: "",
+        userAvatar: "",
+        bgImage: "", // 可填仓库里的相对路径如 "./bg.jpg" 或 base64
+        bgOpacity: 0.58,
+        api: { base: "", key: "", model: "gpt-4o-mini" },
+        messages: [
+          { role: "assistant", text: "窗帘没拉严。" },
+          { role: "assistant", text: "我站在楼下看了你十分钟，你猜我先敲门还是先上来？" },
+          { role: "user", text: "你别乱来" }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // 图片太大超出 localStorage 限额时静默忽略，当前会话仍可用
+      }
+    }
+
+    function applyVisuals() {
+      if (state.bgImage) {
+        els.bgLayer.style.backgroundImage = `url("${state.bgImage}")`;
+      } else {
+        els.bgLayer.style.backgroundImage = "none";
+      }
+      els.bgOverlay.style.background = `rgba(20, 20, 20, ${state.bgOpacity})`;
+      els.bgOpacity.value = state.bgOpacity;
+      els.apiBase.value = state.api.base || "";
+      els.apiKey.value = state.api.key || "";
+      els.apiModel.value = state.api.model || "gpt-4o-mini";
+    }
+
+    function makeAvatarEl(role) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "avatar";
+      btn.title = role === "assistant" ? "点击更换裴煜头像" : "点击更换你的头像";
+      const src = role === "assistant" ? state.peiAvatar : state.userAvatar;
+      if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = role === "assistant" ? "裴煜" : "我";
+        btn.appendChild(img);
+      }
+      btn.addEventListener("click", () => {
+        if (role === "assistant") els.pickPeiAvatar.click();
+        else els.pickUserAvatar.click();
+      });
+      return btn;
+    }
+
+    function renderMessages() {
+      els.messages.innerHTML = "";
+      for (const m of state.messages) {
+        const row = document.createElement("div");
+        row.className = `row ${m.role === "user" ? "user" : "assistant"}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = m.text;
+
+        if (m.role === "user") {
+          row.appendChild(bubble);
+          row.appendChild(makeAvatarEl("user"));
+        } else {
+          row.appendChild(makeAvatarEl("assistant"));
+          row.appendChild(bubble);
+        }
+        els.messages.appendChild(row);
+      }
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+
+    function showTyping(on) {
+      const existing = document.getElementById("typingRow");
+      if (!on) {
+        existing?.remove();
+        return;
+      }
+      if (existing) return;
+      const row = document.createElement("div");
+      row.id = "typingRow";
+      row.className = "row assistant";
+      row.appendChild(makeAvatarEl("assistant"));
+      const bubble = document.createElement("div");
+      bubble.className = "bubble typing";
+      bubble.textContent = "···";
+      row.appendChild(bubble);
+      els.messages.appendChild(row);
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+
+    async function fetchReply(userText) {
+      if (state.api.base && state.api.key) {
+        const url = `${state.api.base.replace(/\/+$/, "")}/chat/completions`;
+        const history = state.messages.slice(-12).map((m) => ({
+          role: m.role,
+          content: m.text
+        }));
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${state.api.key}`
+          },
+          body: JSON.stringify({
+            model: state.api.model || "gpt-4o-mini",
+            temperature: 0.95,
+            messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history]
+          })
+        });
+        if (!res.ok) throw new Error("API 请求失败");
+        const data = await res.json();
+        const content = data?.choices?.[0]?.message?.content?.trim();
+        if (content) return content.split(/\n+/).filter(Boolean).slice(0, 2);
+      }
+
+      const pick = LOCAL_REPLIES[Math.floor(Math.random() * LOCAL_REPLIES.length)];
+      if (userText.includes("滚") || userText.includes("讨厌") || userText.includes("走")) {
+        return ["你越这么说，我越想把你按在门后听心跳。"];
+      }
+      return pick;
+    }
+
+    function readFileAsDataUrl(file, cb) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => cb(String(reader.result || ""));
+      reader.readAsDataURL(file);
+    }
+
+    els.composer.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = els.input.value.trim();
+      if (!text) return;
+
+      state.messages.push({ role: "user", text });
+      els.input.value = "";
+      saveState();
+      renderMessages();
+
+      showTyping(true);
+      try {
+        const chunks = await fetchReply(text);
+        showTyping(false);
+        for (let i = 0; i < chunks.length; i++) {
+          state.messages.push({ role: "assistant", text: chunks[i] });
+          saveState();
+          renderMessages();
+          if (i < chunks.length - 1) {
+            showTyping(true);
+            await new Promise((r) => setTimeout(r, 650));
+            showTyping(false);
+          }
+        }
+      } catch {
+        showTyping(false);
+        state.messages.push({ role: "assistant", text: "信号断了，别想趁机躲开。" });
+        saveState();
+        renderMessages();
+      }
+    });
+
+    // 菜单与素材替换
+    els.openDrawer.addEventListener("click", () => els.drawerBackdrop.classList.add("open"));
+    els.closeDrawer.addEventListener("click", () => els.drawerBackdrop.classList.remove("open"));
+    els.drawerBackdrop.addEventListener("click", () => els.drawerBackdrop.classList.remove("open"));
+
+    els.btnPeiAvatar.addEventListener("click", () => els.pickPeiAvatar.click());
+    els.btnUserAvatar.addEventListener("click", () => els.pickUserAvatar.click());
+    els.btnBgImage.addEventListener("click", () => els.pickBgImage.click());
+
+    els.pickPeiAvatar.addEventListener("change", (e) => {
+      readFileAsDataUrl(e.target.files[0], (url) => {
+        state.peiAvatar = url;
+        saveState();
+        renderMessages();
+      });
+    });
+
+    els.pickUserAvatar.addEventListener("change", (e) => {
+      readFileAsDataUrl(e.target.files[0], (url) => {
+        state.userAvatar = url;
+        saveState();
+        renderMessages();
+      });
+    });
+
+    els.pickBgImage.addEventListener("change", (e) => {
+      readFileAsDataUrl(e.target.files[0], (url) => {
+        state.bgImage = url;
+        saveState();
+        applyVisuals();
+      });
+    });
+
+    els.btnClearBg.addEventListener("click", () => {
+      state.bgImage = "";
+      saveState();
+      applyVisuals();
+    });
+
+    els.bgOpacity.addEventListener("input", (e) => {
+      state.bgOpacity = Number(e.target.value);
+      saveState();
+      applyVisuals();
+    });
+
+    els.saveApi.addEventListener("click", () => {
+      state.api = {
+        base: els.apiBase.value.trim(),
+        key: els.apiKey.value.trim(),
+        model: els.apiModel.value.trim() || "gpt-4o-mini"
+      };
+      saveState();
+      els.drawerBackdrop.classList.remove("open");
+    });
+
+    els.clearChat.addEventListener("click", () => {
+      state.messages = [];
+      saveState();
+      renderMessages();
+    });
+
+    applyVisuals();
+    renderMessages();
+  </script>
+</body>
+</html>
