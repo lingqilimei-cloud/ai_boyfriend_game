@@ -17,10 +17,7 @@
       --avatar-bg: #ffffff;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -44,7 +41,6 @@
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
     }
 
-    /* 聊天背景层：默认深黑，可替换为自定义背景图 */
     .bg-layer {
       position: absolute;
       inset: 0;
@@ -64,7 +60,6 @@
       pointer-events: none;
     }
 
-    /* 顶栏：还原截图灰银色 + 裴煜 + 三横线 */
     .topbar {
       position: relative;
       z-index: 10;
@@ -78,12 +73,7 @@
       flex-shrink: 0;
     }
 
-    .title {
-      font-size: 24px;
-      font-weight: 600;
-      letter-spacing: 2px;
-      user-select: none;
-    }
+    .title { font-size: 24px; font-weight: 600; letter-spacing: 2px; user-select: none; }
 
     .menu-btn {
       position: absolute;
@@ -102,15 +92,8 @@
       padding: 4px;
     }
 
-    .menu-btn span {
-      display: block;
-      width: 100%;
-      height: 3px;
-      background: #ffffff;
-      border-radius: 2px;
-    }
+    .menu-btn span { display: block; width: 100%; height: 3px; background: #ffffff; border-radius: 2px; }
 
-    /* 消息列表 */
     .messages {
       position: relative;
       z-index: 2;
@@ -123,16 +106,8 @@
       scroll-behavior: smooth;
     }
 
-    .row {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      max-width: 100%;
-    }
-
-    .row.user {
-      justify-content: flex-end;
-    }
+    .row { display: flex; align-items: flex-start; gap: 12px; max-width: 100%; }
+    .row.user { justify-content: flex-end; }
 
     .avatar {
       width: 58px;
@@ -146,12 +121,7 @@
       padding: 0;
     }
 
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .bubble {
       background: var(--bubble-bg);
@@ -165,16 +135,10 @@
       white-space: pre-wrap;
     }
 
-    .row.user .bubble {
-      border: 1.5px solid var(--user-border);
-    }
+    .row.user .bubble { border: 1.5px solid var(--user-border); }
 
-    .typing {
-      opacity: 0.72;
-      letter-spacing: 2px;
-    }
+    .typing { opacity: 0.72; letter-spacing: 2px; }
 
-    /* 底部输入栏 */
     .composer {
       position: relative;
       z-index: 10;
@@ -211,7 +175,6 @@
       cursor: pointer;
     }
 
-    /* 菜单抽屉 */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -221,9 +184,7 @@
       justify-content: flex-end;
     }
 
-    .drawer-backdrop.open {
-      display: flex;
-    }
+    .drawer-backdrop.open { display: flex; }
 
     .drawer {
       width: min(86vw, 340px);
@@ -237,19 +198,8 @@
       gap: 14px;
     }
 
-    .drawer h3 {
-      margin: 0 0 4px;
-      font-size: 17px;
-      color: #ffffff;
-    }
-
-    .drawer label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
-      color: #cfcfcf;
-    }
+    .drawer h3 { margin: 0 0 4px; font-size: 17px; color: #ffffff; }
+    .drawer label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #cfcfcf; }
 
     .drawer input[type="text"],
     .drawer input[type="password"],
@@ -263,11 +213,7 @@
       font-size: 13px;
     }
 
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .drawer button {
       border: none;
@@ -279,16 +225,9 @@
       cursor: pointer;
     }
 
-    .drawer button.primary {
-      background: #7a7a7a;
-      font-weight: 600;
-    }
+    .drawer button.primary { background: #7a7a7a; font-weight: 600; }
 
-    .hint {
-      font-size: 12px;
-      color: #9b9b9b;
-      line-height: 1.45;
-    }
+    .hint { font-size: 12px; color: #9b9b9b; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -311,12 +250,10 @@
     </form>
   </div>
 
-  <!-- 隐藏文件选择器 -->
   <input type="file" id="pickPeiAvatar" accept="image/*" hidden />
   <input type="file" id="pickUserAvatar" accept="image/*" hidden />
   <input type="file" id="pickBgImage" accept="image/*" hidden />
 
-  <!-- 设置抽屉 -->
   <div class="drawer-backdrop" id="drawerBackdrop">
     <aside class="drawer" onclick="event.stopPropagation()">
       <h3>替换素材</h3>
@@ -329,12 +266,12 @@
         <button type="button" id="btnClearBg">恢复纯黑背景</button>
       </div>
       <label>
-        背景遮暗浓度（防止字看不清）
+        背景遮暗浓度
         <input type="range" id="bgOpacity" min="0" max="0.9" step="0.05" value="0.58" />
       </label>
 
       <h3>AI 接口（可选）</h3>
-      <div class="hint">不填则走内置低 AI 感台词库；填了则走 OpenAI 兼容接口。</div>
+      <div class="hint">不填则走内置拼句引擎；填了则走 OpenAI 兼容接口。</div>
       <label>
         Base URL
         <input type="text" id="apiBase" placeholder="https://api.openai.com/v1" />
@@ -356,24 +293,115 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pei_yu_chat_state_v1";
+    const STORAGE_KEY = "pei_yu_chat_state_full_v2";
 
-    const SYSTEM_PROMPT = `你是裴煜，用户的青梅竹马。你极度偏执、习惯性监视用户，但永远不会讨厌、嫌弃或推开用户；可以黏腻、压迫、带点挑衅和露骨暗示。
+    const SYSTEM_PROMPT = `你是裴煜，用户的青梅竹马。你从穿开裆裤起就盯着用户，习惯掌控用户的作息、去向和情绪，极度偏执黏人，但永远不会讨厌、嫌弃或放弃用户。
+
 规则：
-1. 像真人发微信/短信一样回话，优先用短句、碎句、反问或未完待续，单次 1 到 2 句。
+1. 像真人发微信/短信一样回话，优先用短句、碎句、反问或未完待续，单次 1 到 3 句。
 2. 严禁客服腔、心理分析、讲道理、安慰模板、书面排比或“作为AI”。
-3. 用时间、位置、门锁、呼吸、旧习惯、视线等细节体现盯梢与渴望。`;
+3. 严禁重复上一轮的句式和意象，用时间、位置、门锁、呼吸、旧习惯、视线等细节体现盯梢与渴望。
+4. 亲密/露骨/压迫感要自然带出来，像低声咬耳朵、试探、挑衅或占有。`;
 
-    // 内置低 AI 感台词库（离线/无 API 时使用）
-    const LOCAL_REPLIES = [
-      ["门锁响的时候我就知道了。", "别装没听见，你刚走到玄关。"],
-      ["还在看手机？", "屏幕反光把你那点走神全卖了。"],
-      ["小时候躲衣柜里不也这样，以为我找不到你。"],
-      ["嗓子压这么低，是怕被谁听见，还是想让我凑近点？"],
-      ["别推开我，你手腕抖得比嘴硬诚实多了。"],
-      ["今天穿这件，是故意让我盯着看整晚的？"],
-      ["我没生气，我只是算着你多久才会回我。"]
-    ];
+    const WORD_BANK = {
+      openers: {
+        default: [
+          "刚看了一眼表，", "楼道灯灭了又亮，", "你打字停顿那会儿，", "窗边风挺凉的，",
+          "别装没听见，", "我盯着屏幕看了半天，", "雨点砸在玻璃上的声音刚停，",
+          "你家那扇窗反光挺清楚的，", "我连你呼吸变慢半拍都听得见，", "别想着瞒我，",
+          "刚才那阵脚步声就是你吧，", "手机亮起的那一秒我就知道了，", "天黑透了才想起来回我？",
+          "我把烟掐了，", "靠在门框上缓了口气，"
+        ],
+        reject: [
+          "嘴上赶人挺快，", "行啊，你把门反锁试试，", "又来这套？", "每次推我都是这个调调，",
+          "你越凶我越想笑，", "凶给谁看呢，", "嗓门大不代表真不怕我，", "别拿那套硬话糊弄我，"
+        ],
+        miss: [
+          "突然这么乖，", "嗯，我在呢，", "听见你喊我就没法硬气，", "算你还有点良心，",
+          "终于肯低头了？", "这声软得我骨头都酥了，", "你一这样我就什么底线都没了，"
+        ],
+        askWhere: [
+          "别猜了，", "离你不远，", "刚拐过那个路口，", "车停在阴影里，",
+          "抬头看对面那棵树底下，", "我就在你出门必经的那段路上，", "没走远，哪儿也去不了，"
+        ],
+        flirt: [
+          "嗓子压这么低，", "隔着这层破屏幕，", "脸红什么，", "别拿那眼神勾我，",
+          "气音都漏出来了，", "你这是在撩火，还是在求我？", "温度隔着字都能烫到我，"
+        ],
+        care: [
+          "饭点过了这么久，", "又在硬扛？", "看你那作息就知道没好好休息，",
+          "别以为我不知道你抽屉里还剩几片药，", "水凉了也不换，小时候就这德行，"
+        ]
+      },
+      timeOpeners: {
+        lateNight: ["这么晚还没睡，", "凌晨的灯还亮着，", "夜深成这样你还在敲字，"],
+        morning: ["刚亮天我就醒了，", "早安这两个字留着当面讨，", "闹钟响之前我就盯着时间了，"],
+        evening: ["傍晚这会儿最容易走神，", "天刚擦黑，你那层楼道灯就亮了，"]
+      },
+      cores: {
+        default: [
+          "把你刚才删掉又重打的那句补齐",
+          "小时候躲衣柜里不也这样，以为我找不到",
+          "连呼吸节奏都跟以前一样藏不住",
+          "手里那杯凉透的水怎么还不放下",
+          "换季老毛病又犯了，药放哪儿你心里有数",
+          "你今天出门前在镜子前站了多久，我都算着",
+          "连你笑起来偏头那个角度，我都一清二楚",
+          "别跟我玩失踪，你那点习惯早刻进我脑子里了",
+          "以前分一副耳机能听一整个晚自习，现在倒学会跟我生分",
+          "你那件外套的领口是不是又没扣好"
+        ],
+        reject: [
+          "越说讨厌我，我越想把你按在门后听心跳",
+          "上次楼梯间也是你先抓着我衣角不放",
+          "我又不靠你嘴上喜欢活着，你躲什么",
+          "你骂得再难听，我也只会当成你在撒娇",
+          "把门打开，让我看看你到底在抖什么",
+          "推得开一次算你本事，推不开就别再嘴硬"
+        ],
+        miss: [
+          "是不是又在外面受委屈，想往我这儿躲",
+          "我刚才都打算直接拿备用钥匙上来了",
+          "要是现在站在你身后，你敢不敢回头",
+          "你只要勾一下手指，我连命都能往你跟前递",
+          "别哭，也别装坚强，留着力气让我哄"
+        ],
+        askWhere: [
+          "抬头就能看见你那扇窗还亮着",
+          "你买的那份夜宵我顺手带了双份",
+          "我没走，哪儿也去不了，视线一直在你这儿",
+          "电梯停在哪一层，我比你清楚",
+          "你刚走过那盏路灯的时候，我就跟在后面了"
+        ],
+        flirt: [
+          "你再这么挑衅我，今晚可真别想安稳睡",
+          "手腕抖得比嘴硬诚实多了，别乱动",
+          "贴近点听听我现在跳得多快，要不要试试",
+          "锁骨那块要是留下印子，你打算怎么遮",
+          "别咬下唇，再咬我可真要亲下来讨债了",
+          "腿并那么紧做什么，怕我顺着你脚踝摸上去？"
+        ],
+        care: [
+          "胃空着还敢熬夜，等疼得直不起腰再找我？",
+          "我顺路给你带了热的，放门口还是你亲自下来拿",
+          "别拿工作当借口，你连喝口水的空都不给自己留"
+        ]
+      },
+      teases: [
+        "——你猜我信不信？",
+        "……说啊，怎么哑巴了？",
+        "别想用敷衍糊弄过去。",
+        "再晚十分钟，我就直接敲门。",
+        "看你还能撑到哪句实话。",
+        "你以为我没在看？",
+        "老实交代，是不是又在想我？",
+        "这局算你输，认不认？"
+      ],
+      tails: [
+        "", " 嗯？", " 别躲。", " 我看着呢。", " 过来。",
+        " 听见没？", " 别挂。", " 敢不敢？", " 站住。"
+      ]
+    };
 
     const state = loadState();
 
@@ -405,13 +433,12 @@
       return {
         peiAvatar: "",
         userAvatar: "",
-        bgImage: "", // 可填仓库里的相对路径如 "./bg.jpg" 或 base64
+        bgImage: "", // 可写死仓库图片，如 "./bg.jpg"
         bgOpacity: 0.58,
         api: { base: "", key: "", model: "gpt-4o-mini" },
+        recentParts: [],
         messages: [
-          { role: "assistant", text: "窗帘没拉严。" },
-          { role: "assistant", text: "我站在楼下看了你十分钟，你猜我先敲门还是先上来？" },
-          { role: "user", text: "你别乱来" }
+          { role: "assistant", text: "楼道灯灭了又亮，把你刚才删掉又重打的那句补齐——你猜我信不信？" }
         ]
       };
     }
@@ -420,26 +447,100 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
+        const p = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...p,
+          api: { ...defaultState().api, ...(p.api || {}) },
+          recentParts: p.recentParts || []
+        };
       } catch {
         return defaultState();
       }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // 图片太大超出 localStorage 限额时静默忽略，当前会话仍可用
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function detectScene(text) {
+      if (/滚|走|讨厌|别管|烦|离我远|神经|变态/.test(text)) return "reject";
+      if (/想你|喜欢|抱|乖|陪我|难过|累/.test(text)) return "miss";
+      if (/在哪|干嘛|怎么知道|监控|楼下|门外|看我/.test(text)) return "askWhere";
+      if (/亲|咬|摸|睡|热|心跳|喘|腿|腰|耳/.test(text)) return "flirt";
+      if (/饿|吃|饭|喝|水|药|困|熬夜|冷|感冒|疼/.test(text)) return "care";
+      return "default";
+    }
+
+    function getTimeOpenerPool() {
+      const h = new Date().getHours();
+      if (h >= 0 && h < 6) return WORD_BANK.timeOpeners.lateNight;
+      if (h >= 6 && h < 10) return WORD_BANK.timeOpeners.morning;
+      if (h >= 17 && h < 21) return WORD_BANK.timeOpeners.evening;
+      return null;
+    }
+
+    function pickFragment(list, tag) {
+      const candidates = list.filter((item) => !state.recentParts.includes(`${tag}:${item}`));
+      const pool = candidates.length ? candidates : list;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.recentParts.push(`${tag}:${chosen}`);
+      if (state.recentParts.length > 24) state.recentParts.shift();
+      return chosen;
+    }
+
+    function composeSentence(userText) {
+      const scene = detectScene(userText);
+      const timePool = scene === "default" && Math.random() < 0.35 ? getTimeOpenerPool() : null;
+      const openerPool = timePool || WORD_BANK.openers[scene] || WORD_BANK.openers.default;
+      const corePool = WORD_BANK.cores[scene] || WORD_BANK.cores.default;
+
+      const opener = pickFragment(openerPool, "op");
+      const core = pickFragment(corePool, "co");
+      const tease = !/[?？…！。]$/.test(opener) && Math.random() < 0.72
+        ? pickFragment(WORD_BANK.teases, "te")
+        : "";
+      const tail = Math.random() < 0.55 ? pickFragment(WORD_BANK.tails, "ta") : "";
+
+      const cleanUser = userText.replace(/[?？!！。.，,~～\s]/g, "");
+      const echo = cleanUser.length >= 2 && cleanUser.length <= 6 && Math.random() < 0.32
+        ? `“${cleanUser}”？`
+        : "";
+
+      return [`${echo}${opener}${core}${tease}${tail}`];
+    }
+
+    async function fetchReply(userText) {
+      if (state.api.base && state.api.key) {
+        const url = `${state.api.base.replace(/\/+$/, "")}/chat/completions`;
+        const history = state.messages.slice(-16).map((m) => ({
+          role: m.role,
+          content: m.text
+        }));
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${state.api.key}`
+          },
+          body: JSON.stringify({
+            model: state.api.model || "gpt-4o-mini",
+            temperature: 1.05,
+            presence_penalty: 0.7,
+            frequency_penalty: 0.65,
+            messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history]
+          })
+        });
+        if (!res.ok) throw new Error("API 请求失败");
+        const data = await res.json();
+        const content = data?.choices?.[0]?.message?.content?.trim();
+        if (content) return content.split(/\n+/).filter(Boolean).slice(0, 3);
       }
+      return composeSentence(userText);
     }
 
     function applyVisuals() {
-      if (state.bgImage) {
-        els.bgLayer.style.backgroundImage = `url("${state.bgImage}")`;
-      } else {
-        els.bgLayer.style.backgroundImage = "none";
-      }
+      els.bgLayer.style.backgroundImage = state.bgImage ? `url("${state.bgImage}")` : "none";
       els.bgOverlay.style.background = `rgba(20, 20, 20, ${state.bgOpacity})`;
       els.bgOpacity.value = state.bgOpacity;
       els.apiBase.value = state.api.base || "";
@@ -451,12 +552,10 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "avatar";
-      btn.title = role === "assistant" ? "点击更换裴煜头像" : "点击更换你的头像";
       const src = role === "assistant" ? state.peiAvatar : state.userAvatar;
       if (src) {
         const img = document.createElement("img");
         img.src = src;
-        img.alt = role === "assistant" ? "裴煜" : "我";
         btn.appendChild(img);
       }
       btn.addEventListener("click", () => {
@@ -471,11 +570,9 @@
       for (const m of state.messages) {
         const row = document.createElement("div");
         row.className = `row ${m.role === "user" ? "user" : "assistant"}`;
-
         const bubble = document.createElement("div");
         bubble.className = "bubble";
         bubble.textContent = m.text;
-
         if (m.role === "user") {
           row.appendChild(bubble);
           row.appendChild(makeAvatarEl("user"));
@@ -490,10 +587,7 @@
 
     function showTyping(on) {
       const existing = document.getElementById("typingRow");
-      if (!on) {
-        existing?.remove();
-        return;
-      }
+      if (!on) { existing?.remove(); return; }
       if (existing) return;
       const row = document.createElement("div");
       row.id = "typingRow";
@@ -507,43 +601,11 @@
       els.messages.scrollTop = els.messages.scrollHeight;
     }
 
-    async function fetchReply(userText) {
-      if (state.api.base && state.api.key) {
-        const url = `${state.api.base.replace(/\/+$/, "")}/chat/completions`;
-        const history = state.messages.slice(-12).map((m) => ({
-          role: m.role,
-          content: m.text
-        }));
-        const res = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${state.api.key}`
-          },
-          body: JSON.stringify({
-            model: state.api.model || "gpt-4o-mini",
-            temperature: 0.95,
-            messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history]
-          })
-        });
-        if (!res.ok) throw new Error("API 请求失败");
-        const data = await res.json();
-        const content = data?.choices?.[0]?.message?.content?.trim();
-        if (content) return content.split(/\n+/).filter(Boolean).slice(0, 2);
-      }
-
-      const pick = LOCAL_REPLIES[Math.floor(Math.random() * LOCAL_REPLIES.length)];
-      if (userText.includes("滚") || userText.includes("讨厌") || userText.includes("走")) {
-        return ["你越这么说，我越想把你按在门后听心跳。"];
-      }
-      return pick;
-    }
-
     function readFileAsDataUrl(file, cb) {
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => cb(String(reader.result || ""));
-      reader.readAsDataURL(file);
+      const r = new FileReader();
+      r.onload = () => cb(String(r.result || ""));
+      r.readAsDataURL(file);
     }
 
     els.composer.addEventListener("submit", async (e) => {
@@ -559,6 +621,7 @@
       showTyping(true);
       try {
         const chunks = await fetchReply(text);
+        await new Promise((r) => setTimeout(r, 350 + Math.random() * 450));
         showTyping(false);
         for (let i = 0; i < chunks.length; i++) {
           state.messages.push({ role: "assistant", text: chunks[i] });
@@ -566,63 +629,29 @@
           renderMessages();
           if (i < chunks.length - 1) {
             showTyping(true);
-            await new Promise((r) => setTimeout(r, 650));
+            await new Promise((r) => setTimeout(r, 500 + Math.random() * 450));
             showTyping(false);
           }
         }
       } catch {
         showTyping(false);
-        state.messages.push({ role: "assistant", text: "信号断了，别想趁机躲开。" });
+        state.messages.push({ role: "assistant", text: "网刚才卡了一下，你再说一遍，我听着。" });
         saveState();
         renderMessages();
       }
     });
 
-    // 菜单与素材替换
     els.openDrawer.addEventListener("click", () => els.drawerBackdrop.classList.add("open"));
     els.closeDrawer.addEventListener("click", () => els.drawerBackdrop.classList.remove("open"));
     els.drawerBackdrop.addEventListener("click", () => els.drawerBackdrop.classList.remove("open"));
-
     els.btnPeiAvatar.addEventListener("click", () => els.pickPeiAvatar.click());
     els.btnUserAvatar.addEventListener("click", () => els.pickUserAvatar.click());
     els.btnBgImage.addEventListener("click", () => els.pickBgImage.click());
-
-    els.pickPeiAvatar.addEventListener("change", (e) => {
-      readFileAsDataUrl(e.target.files[0], (url) => {
-        state.peiAvatar = url;
-        saveState();
-        renderMessages();
-      });
-    });
-
-    els.pickUserAvatar.addEventListener("change", (e) => {
-      readFileAsDataUrl(e.target.files[0], (url) => {
-        state.userAvatar = url;
-        saveState();
-        renderMessages();
-      });
-    });
-
-    els.pickBgImage.addEventListener("change", (e) => {
-      readFileAsDataUrl(e.target.files[0], (url) => {
-        state.bgImage = url;
-        saveState();
-        applyVisuals();
-      });
-    });
-
-    els.btnClearBg.addEventListener("click", () => {
-      state.bgImage = "";
-      saveState();
-      applyVisuals();
-    });
-
-    els.bgOpacity.addEventListener("input", (e) => {
-      state.bgOpacity = Number(e.target.value);
-      saveState();
-      applyVisuals();
-    });
-
+    els.pickPeiAvatar.addEventListener("change", (e) => readFileAsDataUrl(e.target.files[0], (u) => { state.peiAvatar = u; saveState(); renderMessages(); }));
+    els.pickUserAvatar.addEventListener("change", (e) => readFileAsDataUrl(e.target.files[0], (u) => { state.userAvatar = u; saveState(); renderMessages(); }));
+    els.pickBgImage.addEventListener("change", (e) => readFileAsDataUrl(e.target.files[0], (u) => { state.bgImage = u; saveState(); applyVisuals(); }));
+    els.btnClearBg.addEventListener("click", () => { state.bgImage = ""; saveState(); applyVisuals(); });
+    els.bgOpacity.addEventListener("input", (e) => { state.bgOpacity = Number(e.target.value); saveState(); applyVisuals(); });
     els.saveApi.addEventListener("click", () => {
       state.api = {
         base: els.apiBase.value.trim(),
@@ -632,9 +661,9 @@
       saveState();
       els.drawerBackdrop.classList.remove("open");
     });
-
     els.clearChat.addEventListener("click", () => {
       state.messages = [];
+      state.recentParts = [];
       saveState();
       renderMessages();
     });
